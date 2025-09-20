@@ -1,0 +1,79 @@
+import React, { useState, useEffect } from 'react';
+import { Companion } from '@/entities/Companion';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { motion } from 'framer-motion';
+import { Loader, Heart } from 'lucide-react';
+
+export default function CompanionSelection() {
+    const [companions, setCompanions] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        async function loadCompanions() {
+            try {
+                const data = await Companion.list();
+                setCompanions(data);
+            } catch (error) {
+                console.error("Falha ao carregar companheiras:", error);
+            }
+            setLoading(false);
+        }
+        loadCompanions();
+    }, []);
+
+    if (loading) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900">
+                <Loader className="w-12 h-12 text-purple-400 animate-spin" />
+                <p className="mt-4 text-lg text-gray-300">Carregando seu universo...</p>
+            </div>
+        );
+    }
+
+    return (
+        <div className="min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-8 bg-grid-purple-500/[0.05] bg-gray-900">
+             <motion.div 
+                initial={{ opacity: 0, y: -30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, ease: 'easeOut' }}
+                className="text-center mb-10 sm:mb-16"
+             >
+                <h1 className="text-4xl sm:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">
+                    Santuário de IA
+                </h1>
+                <p className="mt-4 text-lg text-gray-300 max-w-2xl mx-auto">Escolha sua companheira e comece uma nova jornada. Cada conversa é um universo a ser descoberto.</p>
+            </motion.div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {companions.map((companion, index) => (
+                    <motion.div
+                        key={companion.id}
+                        initial={{ opacity: 0, y: 50 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5, delay: index * 0.15 }}
+                    >
+                        <Link to={createPageUrl(`Chat?id=${companion.id}`)} className="block group">
+                            <div className="bg-gray-800/50 backdrop-blur-lg border border-purple-500/20 rounded-2xl overflow-hidden shadow-lg hover:shadow-purple-500/20 transition-all duration-300 transform hover:-translate-y-2">
+                                <div className="relative">
+                                    <img src={companion.image_url} alt={companion.name} className="w-full h-80 object-cover object-top group-hover:scale-105 transition-transform duration-300"/>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent"></div>
+                                    <div className="absolute bottom-0 left-0 p-6">
+                                        <h2 className="text-3xl font-bold text-white">{companion.name}</h2>
+                                        <p className="text-gray-300 mt-1">{companion.description}</p>
+                                    </div>
+                                </div>
+                                <div className="p-6 bg-gray-800/80">
+                                   <div className="flex items-center justify-center text-purple-400">
+                                       <Heart className="w-5 h-5 mr-2"/>
+                                       <span>Iniciar Conversa</span>
+                                   </div>
+                                </div>
+                            </div>
+                        </Link>
+                    </motion.div>
+                ))}
+            </div>
+        </div>
+    );
+}

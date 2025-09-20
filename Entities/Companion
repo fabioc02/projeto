@@ -1,0 +1,30 @@
+{
+  "name": "Companion",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "O nome da companheira de IA."
+    },
+    "description": {
+      "type": "string",
+      "description": "Uma breve descrição da personalidade dela."
+    },
+    "image_url": {
+      "type": "string",
+      "description": "URL da imagem de avatar da companheira."
+    },
+    "persona": {
+      "type": "string",
+      "description": "A instrução detalhada de persona para a IA, definindo como ela deve se comportar e responder."
+    },
+    "voice_style": {
+      "type": "string",
+      "description": "Descreve o estilo de voz dela para futura funcionalidade de texto para fala."
+    }
+  },
+  "required": [
+    "name",
+    "persona"
+  ]
+}
